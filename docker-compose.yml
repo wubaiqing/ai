@@ -12,7 +12,7 @@ services:
       - "8096:80"
     volumes:
       # 挂载 outputs 目录用于显示生成的报告
-      - /volume1/homes/wubaiqing/重要数据/027-AI:/usr/share/nginx/html/outputs
+      - ./027-AI:/usr/share/nginx/html/outputs
     networks:
       - proxy_network
     depends_on:
@@ -34,16 +34,26 @@ services:
       - PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
       - PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
       - HEADLESS=true
+      # Supabase(国外服务)经宿主机代理出网;DeepSeek 为国内服务保持直连
+      - NODE_USE_ENV_PROXY=1
+      - HTTP_PROXY=http://host.docker.internal:7897
+      - HTTPS_PROXY=http://host.docker.internal:7897
+      - NO_PROXY=localhost,127.0.0.1,api.deepseek.com,deepseek.com
     volumes:
       # 挂载日志目录到宿主机
       - ./logs:/app/logs
       # 挂载 outputs 目录用于生成报告
-      - /volume1/homes/wubaiqing/重要数据/027-AI:/app/frontend/public/outputs
+      - ./027-AI:/app/frontend/public/outputs
       # 挂载环境变量文件（如果存在）
       - ./.env:/app/.env:ro
       # 挂载 cookies.json 文件
       - ./cookies.json:/app/cookies.json:ro
-    network_mode: host
+    ports:
+      - "3001:3000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - proxy_network
     deploy:
       resources:
         limits:
@@ -57,6 +67,28 @@ services:
       - "com.docker.compose.project=ai-tech-brief"
       - "com.docker.compose.service=backend"
 
+  # MySQL 数据库(自 Supabase 迁移)
+  mysql:
+    image: mysql:8.4
+    container_name: ai-mysql
+    restart: unless-stopped
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      - MYSQL_DATABASE=ai 新闻
+      - TZ=Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "3306:3306"
+    volumes:
+      - ai-mysql-data:/var/lib/mysql
+    networks:
+      - proxy_network
+
 networks:
   proxy_network:
     external: true
+
+volumes:
+  ai-mysql-data:

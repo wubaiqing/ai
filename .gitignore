@@ -48,3 +48,8 @@ temp/
 tmp/
 *.tmp
 *.temp
+
+# 报告数据目录(挂载到容器,由爬虫生成)
+027-AI/
+outputs/
+reports/

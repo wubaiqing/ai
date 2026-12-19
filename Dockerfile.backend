@@ -2,7 +2,7 @@
 FROM node:22-slim
 
 # 配置 Debian 使用中国镜像源
-RUN sed -i 's/deb.debian.org/mirrors.aliyun.com/g' /etc/apt/sources.list.d/debian.sources
+RUN sed -i -e 's|deb.debian.org|mirrors.tuna.tsinghua.edu.cn|g' -e 's|security.debian.org|mirrors.tuna.tsinghua.edu.cn|g' /etc/apt/sources.list.d/debian.sources
 
 # 配置 npm 使用淘宝镜像源并安装 pnpm
 RUN npm config set registry https://registry.npmmirror.com && \
@@ -15,6 +15,7 @@ RUN apt-get update && apt-get install -y \
     fonts-liberation \
     libdrm2 \
     libgbm1 \
+    libatomic1 \
     chromium \
     curl \
     iputils-ping \

@@ -134,6 +134,7 @@ class ProxyValidator {
         timeout: timeout,
         httpAgent: new HttpProxyAgent(proxyUrl),
         httpsAgent: new HttpsProxyAgent(proxyUrl),
+        proxy: false, // 已显式配置 agent,忽略 HTTP_PROXY 环境变量,避免双重代理
         validateStatus: () => true // 接受所有状态码
       });
 
