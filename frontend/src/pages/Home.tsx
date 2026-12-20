@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArticleListItem } from '../types/article';
 import { getArticles } from '../utils/fileReader';
-import { formatDate, formatDateCompact } from '../utils/format';
+import { formatDateCompact } from '../utils/format';
+import ArticleEntry from '../components/ArticleEntry';
 
 const Home: React.FC = () => {
   const [articles, setArticles] = useState<ArticleListItem[]>([]);
@@ -27,136 +28,63 @@ const Home: React.FC = () => {
     fetchArticles();
   }, []);
 
-  const formatTitle = (date: string) => {
-    return `AI 简报 ${formatDateCompact(date)}`;
-  };
-
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50">
-        <div className="max-w-4xl mx-auto px-4 py-12">
-          <div className="animate-pulse">
-            <div className="h-12 bg-gray-200 rounded mb-8"></div>
-            <div className="space-y-6">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="bg-white p-6 rounded-lg shadow-sm">
-                  <div className="h-6 bg-gray-200 rounded mb-4"></div>
-                  <div className="h-4 bg-gray-200 rounded mb-2"></div>
-                  <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-                </div>
-              ))}
+      <main className="shell animate-pulse pt-9 pb-24">
+        <div className="mb-10 h-10 w-44 rounded bg-line" />
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="flex gap-6 border-t border-line py-6">
+            <div className="h-16 w-[84px] rounded bg-line" />
+            <div className="flex-1">
+              <div className="mb-3 h-6 w-2/5 rounded bg-line" />
+              <div className="mb-2 h-4 rounded bg-line" />
+              <div className="h-4 w-3/4 rounded bg-line" />
             </div>
           </div>
-        </div>
-      </div>
+        ))}
+      </main>
     );
   }
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="text-red-500 text-xl mb-4">⚠️ Error</div>
-          <p className="text-gray-600">{error}</p>
+      <main className="shell pt-9 pb-24">
+        <div className="py-24 text-center">
+          <p className="m-0 mb-6 text-muted">文章加载失败，请稍后重试。</p>
+          <button type="button" onClick={() => window.location.reload()} className="text-accent hover:underline">
+            重新加载
+          </button>
         </div>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* 简化的标题区域 */}
-      <div className="max-w-4xl mx-auto px-4 py-8">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-4">
-            像素简报
-          </h1>
-          <p className="text-lg text-gray-600 mb-6">
-            像素看AI，洞见新未来。
-          </p>
-          <Link
-            to="/news"
-            className="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors"
-          >
-            查看所有文章 →
-          </Link>
-        </div>
+    <main className="shell pt-9 pb-24">
+      <header className="mb-10">
+        <h1 className="article-title">像素简报</h1>
+        <p className="article-dek">像素看AI，洞见新未来。</p>
+      </header>
+
+      <div className="mb-3 flex items-baseline justify-between">
+        <h2 className="m-0 text-base font-semibold">最新文章</h2>
+        <Link to="/news" className="text-sm text-muted no-underline hover:text-accent">
+          查看全部 →
+        </Link>
       </div>
 
-      {/* 最新文章 */}
-      <div className="max-w-4xl mx-auto px-4 pb-8">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-bold text-gray-900">最新文章</h2>
-          <Link
-            to="/news"
-            className="text-gray-600 hover:text-gray-900 font-medium text-sm"
-          >
-            查看全部 →
-          </Link>
-        </div>
+      <ol className="m-0 list-none border-b border-line p-0">
+        {articles.map((article) => (
+          <ArticleEntry
+            key={article.metadata.slug}
+            article={article}
+            title={`AI 简报 ${formatDateCompact(article.metadata.date)}`}
+          />
+        ))}
+      </ol>
 
-        <div className="space-y-4">
-          {articles.map((article) => (
-            <article
-              key={article.metadata.slug}
-              className="bg-white rounded-lg border border-gray-200 p-4 hover:border-gray-300 transition-colors"
-            >
-              <div className="flex items-start justify-between">
-                <div className="flex-1">
-                  <Link
-                    to={`/article/${article.metadata.slug}`}
-                    className="block group"
-                  >
-                    <h3 className="text-lg font-semibold text-gray-900 mb-2 group-hover:text-gray-600 transition-colors">
-                      {formatTitle(article.metadata.date)}
-                    </h3>
-                  </Link>
-                  
-                  <div className="flex items-center text-sm text-gray-500 mb-3">
-                    <time dateTime={article.metadata.date}>
-                      {formatDate(article.metadata.date)}
-                    </time>
-                    {article.metadata.author && (
-                      <>
-                        <span className="mx-2">•</span>
-                        <span>{article.metadata.author}</span>
-                      </>
-                    )}
-                  </div>
-
-                  {article.metadata.summary && (
-                    <p className="text-gray-600 mb-4 leading-relaxed">
-                      {article.metadata.summary}
-                    </p>
-                  )}
-
-                  {article.metadata.tags && article.metadata.tags.length > 0 && (
-                    <div className="flex flex-wrap gap-2">
-                      {article.metadata.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-
-        {articles.length === 0 && (
-          <div className="text-center py-8">
-            <p className="text-gray-500">暂无文章</p>
-          </div>
-        )}
-      </div>
-
-
-    </div>
+      {articles.length === 0 && <p className="py-8 text-center text-muted">暂无文章</p>}
+    </main>
   );
 };
 

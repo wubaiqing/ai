@@ -1,4 +1,5 @@
 import { Article, ArticleMetadata, ArticleListItem } from '../types/article';
+import { normalizeArticleBody, pickArticleTitle } from './markdown';
 
 /**
  * 数据源:后端 fileService 生成的 /outputs/file-list.json
@@ -129,17 +130,19 @@ export async function getArticleBySlug(slug: string): Promise<Article | null> {
     const { metadata, body } = parseFrontmatter(raw);
 
     const dateFromSlug = slug.match(/(\d{4}-\d{2}-\d{2})/)?.[1] || '';
+    // 旧报告没有摘要:把标题后的导语段拿到页头
+    const { headline, lead, content } = normalizeArticleBody(body, { takeLead: !metadata.summary });
 
     return {
       metadata: {
-        title: metadata.title || `AI科技简报 - ${dateFromSlug}`,
+        title: pickArticleTitle(headline, metadata.title, dateFromSlug),
         date: metadata.date || dateFromSlug,
         author: metadata.author || '像素简报',
-        summary: metadata.summary || '',
+        summary: metadata.summary || lead || '',
         tags: metadata.tags || [],
         slug,
       },
-      content: body,
+      content,
       filename: `${slug}.md`,
     };
   } catch (error) {

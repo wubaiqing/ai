@@ -8,7 +8,7 @@ import ArticleDetail from './pages/ArticleDetail';
 function App() {
   return (
     <Router>
-      <div className="min-h-screen bg-white text-gray-900">
+      <div className="min-h-screen bg-paper text-ink">
         <Navigation />
         <main>
           <Routes>

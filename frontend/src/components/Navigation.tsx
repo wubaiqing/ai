@@ -3,28 +3,15 @@ import PixelDailyLogo from './PixelDailyLogo';
 
 export default function Navigation() {
   return (
-    <nav className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
-      <div className="w-full px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16">
-          <div className="flex items-center">
-            <Link to="/" className="hover:opacity-80 transition-opacity">
-              <PixelDailyLogo />
-            </Link>
-          </div>
-          <div className="flex items-center space-x-8">
-            <Link 
-              to="/" 
-              className="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium transition-colors"
-            >
-              首页
-            </Link>
-            <Link 
-              to="/news" 
-              className="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium transition-colors"
-            >
-              新闻
-            </Link>
-          </div>
+    <nav className="sticky top-0 z-50 bg-paper">
+      <div className="shell flex h-14 items-center justify-between">
+        <Link to="/" className="flex items-center gap-2 text-[17px] font-semibold text-ink no-underline">
+          <PixelDailyLogo size={26} responsive={false} />
+          <span>像素简报</span>
+        </Link>
+        <div className="flex gap-5 text-sm">
+          <Link to="/" className="text-muted no-underline hover:text-ink">首页</Link>
+          <Link to="/news" className="text-muted no-underline hover:text-ink">新闻</Link>
         </div>
       </div>
     </nav>

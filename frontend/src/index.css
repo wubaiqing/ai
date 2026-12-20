@@ -2,75 +2,194 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  background-color: #ffffff;
-  color: #1a1a1a;
-  min-height: 100vh;
+/* 中文标点固定用中文字体渲染(全角、位置正确),西文回落到系统字体 */
+@font-face {
+  font-family: "HanPunct Sans";
+  src: local("PingFang SC"), local("Hiragino Sans GB"), local("Microsoft YaHei"),
+    local("Noto Sans CJK SC"), local("Source Han Sans SC");
+  font-weight: 400;
+  unicode-range: U+2010-2027, U+2030-205E, U+3000-303F, U+FF00-FFEF;
+}
+@font-face {
+  font-family: "HanPunct Sans";
+  src: local("PingFang SC Semibold"), local("PingFangSC-Semibold"), local("Hiragino Sans GB W6"),
+    local("Microsoft YaHei Bold"), local("Noto Sans CJK SC Bold");
+  font-weight: 600 900;
+  unicode-range: U+2010-2027, U+2030-205E, U+3000-303F, U+FF00-FFEF;
 }
 
-.prose {
-  max-width: none;
-  color: #1a1a1a;
+/* 「暖纸」主题;tailwind.config.js 里的颜色名(bg-paper / text-ink …)指向这些变量 */
+:root {
+  --paper: #f7f4ee;   /* 页面底色 */
+  --ink: #2a2723;     /* 正文 */
+  --muted: #6b655b;   /* 次要文字:摘要、日期 */
+  --faint: #958d80;   /* 弱化文字:来源、标签 */
+  --line: #e5dfd3;    /* 分隔线 */
+  --accent: #b45309;  /* 强调色:列表圆点、链接悬停 */
+  --col: 680px;       /* 正文栏宽,约 35 个汉字一行 */
+  --font-body: "HanPunct Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
 }
 
-.prose h1, .prose h2, .prose h3, .prose h4, .prose h5, .prose h6 {
-  color: #1a1a1a;
-  font-weight: 600;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    line-break: strict;
+    overflow-wrap: break-word;
+  }
+  ::selection {
+    background: var(--accent);
+    color: #fff;
+  }
 }
 
-.prose p {
-  color: #333333;
-  line-height: 1.7;
+@layer components {
+  /* 页面容器:与顶栏同宽 */
+  .shell {
+    @apply mx-auto w-full px-6;
+    max-width: calc(var(--col) + 48px);
+  }
+
+  /* 文章页头 */
+  .article-meta {
+    @apply m-0 mb-3.5 flex flex-wrap gap-x-3.5 gap-y-1 text-sm;
+    color: var(--muted);
+  }
+  .article-title {
+    @apply m-0 mb-3.5 text-[34px] font-bold leading-[1.32] tracking-[0.01em];
+    text-wrap: balance;
+  }
+  .article-dek {
+    @apply m-0 mb-3 text-base leading-[1.75];
+    color: var(--muted);
+  }
+
+  /* 文章正文 */
+  .article-body {
+    font-size: 18px;
+    line-height: 1.95;
+  }
+  .article-body p {
+    margin: 0 0 1.1em;
+  }
+  .article-body h2 {
+    margin: 2.2em 0 0.7em;
+    font-size: 24px;
+    line-height: 1.45;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+  .article-body h2:first-child {
+    margin-top: 1.6em;
+  }
+  .article-body h3 {
+    margin: 1.8em 0 0.5em;
+    font-size: 20px;
+    line-height: 1.5;
+    font-weight: 600;
+  }
+  .article-body ul,
+  .article-body ol {
+    margin: 0 0 1.2em;
+    padding-left: 1.5em;
+  }
+  .article-body li {
+    margin: 0 0 0.55em;
+  }
+  .article-body li::marker {
+    color: var(--accent);
+  }
+  .article-body strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .article-body blockquote {
+    margin: 1.4em 0;
+    padding-left: 1em;
+    border-left: 2px solid var(--line);
+    color: var(--muted);
+  }
+  .article-body code {
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 0.86em;
+  }
+  .article-body hr {
+    margin: 2.4em 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  /* 行内来源链接 → 上标小字,不打断正文 */
+  .cites {
+    position: relative;
+    top: -0.5em;
+    margin-left: 0.1em;
+    font-size: 0.62em;
+    line-height: 0;
+    white-space: nowrap;
+    color: var(--faint);
+    text-autospace: no-autospace;
+  }
+  .cites a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .cites a:hover {
+    color: var(--accent);
+  }
+  .cite-glue {
+    white-space: nowrap;
+  }
+
+  /* 「来源:」行 / 纯链接列表(旧报告每节末尾的来源) → 正常字号的小字 */
+  .article-body .sources,
+  .article-body .link-list {
+    margin-top: -0.3em;
+    margin-bottom: 1.2em;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--faint);
+  }
+  .article-body .link-list {
+    padding: 0;
+    list-style: none;
+  }
+  .article-body .link-list li {
+    margin: 0 0 0.25em;
+  }
+  .article-body a.src {
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .article-body a.src:hover {
+    color: var(--accent);
+    border-bottom-color: currentColor;
+  }
 }
 
-.prose a {
-  color: #0066cc;
-  text-decoration: none;
-}
-
-.prose a:hover {
-  color: #0052a3;
-  text-decoration: underline;
-}
-
-.prose ul, .prose ol {
-  color: #333333;
-}
-
-.prose li {
-  color: #333333;
-}
-
-.prose blockquote {
-  border-left-color: #e5e5e5;
-  color: #666666;
-  background-color: #fafafa;
-  padding: 1rem;
-  margin: 1rem 0;
-}
-
-.prose code {
-  background-color: #f5f5f5;
-  color: #1a1a1a;
-  padding: 0.125rem 0.25rem;
-  border-radius: 0.25rem;
-  border: 1px solid #e5e5e5;
-}
-
-.prose pre {
-  background-color: #f8f8f8;
-  color: #1a1a1a;
-  border: 1px solid #e5e5e5;
-  border-radius: 0.5rem;
-}
-
-.prose pre code {
-  background-color: transparent;
-  border: none;
+@media (max-width: 640px) {
+  .shell {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .article-title {
+    font-size: 26px;
+  }
+  .article-body {
+    font-size: 16.5px;
+  }
+  .article-body h2 {
+    font-size: 20px;
+  }
 }
