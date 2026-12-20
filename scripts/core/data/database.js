@@ -1,149 +1,121 @@
 /**
- * Supabase 数据库操作模块
- * 提供推文数据的存储和查询功能
- * 使用连接管理器解决免费版200连接限制问题
+ * MySQL 数据层(唯一入口)
+ *
+ * - mysql2 连接池管理连接
+ * - X 动态表 ai_news.x_posts,post_id 唯一键去重
+ * - published_at 为非空索引列:GraphQL 给精确发布时间,DOM 兜底给相对时间换算值或回退爬取时间
  */
 
-require('dotenv').config({ path: require('path').join(__dirname, '../../../.env') });
-const Logger = require('../lib/utils').Logger;
-const { connectionManager } = require('./connectionManager');
-const { createClient } = require('@supabase/supabase-js');
+const mysql = require('mysql2/promise');
+const config = require('../lib/config');
+const { Logger } = require('../lib/utils');
 
-// 初始化 Supabase 客户端
-const supabase = createClient(
-  process.env.SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY
-);
+let pool = null;
+
+function getPool() {
+  if (!pool) {
+    pool = mysql.createPool(config.mysql);
+    Logger.info(`[数据库] 连接池已创建: ${config.mysql.host}:${config.mysql.port}/${config.mysql.database}`);
+  }
+  return pool;
+}
+
+const UPSERT_SQL = `
+  INSERT INTO x_posts (post_id, list_id, author_handle, author_name, content, url, metrics, published_at, created_at)
+  VALUES ?
+  ON DUPLICATE KEY UPDATE
+    list_id = VALUES(list_id),
+    author_handle = COALESCE(VALUES(author_handle), author_handle),
+    author_name = COALESCE(VALUES(author_name), author_name),
+    content = VALUES(content),
+    metrics = COALESCE(VALUES(metrics), metrics),
+    published_at = LEAST(published_at, VALUES(published_at))
+`;
 
 /**
- * 将推文数据存储到 Supabase 数据库
- * @param {Array} tweetDataArray - 推文数据数组
- * @returns {Promise<Object>} 数据存储结果
+ * 批量写入 X 动态(按 post_id 去重)
+ * @param {Array<{post_id: string, author_handle?: string, author_name?: string,
+ *   url: string, content: string, published_at?: Date, metrics?: object, list_id?: string}>} posts
+ * @returns {Promise<{success: boolean, count: number, message: string}>}
  */
-async function storeTweetDataToSupabase(tweets) {
-  if (!tweets || tweets.length === 0) {
-    Logger.info('没有推文数据需要存储');
-    return { success: true, count: 0, skipped: 0, message: '没有数据需要存储' };
+async function storePosts(posts) {
+  if (!Array.isArray(posts) || posts.length === 0) {
+    return { success: true, count: 0, message: '没有数据需要存储' };
   }
 
-  const BATCH_SIZE = 10; // 每批处理10条数据
-  Logger.info(`开始存储 ${tweets.length} 条推文数据到 Supabase，批量大小: ${BATCH_SIZE}`);
+  const BATCH_SIZE = 100;
+  const crawledAt = new Date();
+  let inserted = 0;
+  let lastError = null;
 
-  let totalInserted = 0;
-  let totalSkipped = 0;
-  let hasError = false;
-  let errorMessage = '';
+  for (let i = 0; i < posts.length; i += BATCH_SIZE) {
+    const batch = posts.slice(i, i + BATCH_SIZE).map((p) => [
+      p.post_id,
+      p.list_id || null,
+      p.author_handle || null,
+      p.author_name || null,
+      p.content,
+      p.url,
+      p.metrics ? JSON.stringify(p.metrics) : null,
+      p.published_at || crawledAt,
+      crawledAt,
+    ]);
 
-  // 分批处理数据
-  for (let i = 0; i < tweets.length; i += BATCH_SIZE) {
-    const batch = tweets.slice(i, i + BATCH_SIZE);
-    
     try {
-      const { data, error } = await supabase
-        .from('tweets')
-        .upsert(batch, { 
-          onConflict: 'url',
-          ignoreDuplicates: false 
-        })
-        .select();
-
-      if (error) {
-        Logger.error(`批次 ${Math.floor(i/BATCH_SIZE) + 1} 存储失败:`, error.message);
-        hasError = true;
-        errorMessage = error.message;
-        continue;
-      }
-
-      const insertedCount = data ? data.length : 0;
-      const skippedCount = batch.length - insertedCount;
-      
-      totalInserted += insertedCount;
-      totalSkipped += skippedCount;
-      
-      Logger.info(`批次 ${Math.floor(i/BATCH_SIZE) + 1}: 新增 ${insertedCount} 条，跳过重复 ${skippedCount} 条`);
-      
-    } catch (err) {
-      const cause = err.cause || {};
-      Logger.error(`批次 ${Math.floor(i/BATCH_SIZE) + 1} 处理异常:`, err.message);
-      Logger.error(`批次 ${Math.floor(i/BATCH_SIZE) + 1} 底层原因:`, {
-        code: cause.code,
-        errno: cause.errno,
-        syscall: cause.syscall,
-        hostname: cause.hostname,
-        address: cause.address,
-        causeMessage: cause.message
-      });
-      hasError = true;
-      errorMessage = cause.code ? `${err.message} (${cause.code})` : err.message;
+      const [result] = await getPool().query(UPSERT_SQL, [batch]);
+      // affectedRows: 1=新增, 2=更新, 0=无变化
+      inserted += batch.length - result.changedRows;
+    } catch (error) {
+      lastError = error;
+      Logger.error(`[数据库] 批次写入失败 (${batch.length} 条): ${error.message}`);
     }
   }
 
-  const result = {
-    success: !hasError,
-    count: totalInserted,
-    skipped: totalSkipped,
-    message: hasError ? errorMessage : `成功处理 ${tweets.length} 条推文`
-  };
-
-  Logger.info(`✅ 推文数据存储完成 - 总计新增: ${totalInserted} 条，跳过重复: ${totalSkipped} 条`);
-  return result;
+  if (lastError) {
+    return { success: false, count: inserted, message: lastError.message };
+  }
+  return { success: true, count: inserted, message: `成功处理 ${posts.length} 条 X 动态` };
 }
 
 /**
- * 从 Supabase 数据库获取推文数据
- * @param {number} limit - 限制返回的数据条数，默认 100
- * @param {string} listId - 可选的列表 ID 过滤
- * @returns {Promise<Array>} 推文数据数组
+ * 查询指定时刻范围的 X 动态,按发布时间倒序(走 idx_published_at 索引)
+ * @param {Date} startInclusive - 起始时刻(含)
+ * @param {Date} endExclusive - 结束时刻(不含)
+ * @returns {Promise<Array>}
  */
-async function retrieveTweetDataFromSupabase(limit = 100, listId = null) {
-  return await connectionManager.executeWithRetry(async (client) => {
-    Logger.info(`[数据库] 开始查询推文数据，限制条数: ${limit}${listId ? `, 列表ID: ${listId}` : ''}`);
-
-    let databaseQuery = client
-      .from('tweets')
-      .select('*')
-      .order('created_at', { ascending: false })
-      .limit(limit);
-
-    if (listId) {
-      databaseQuery = databaseQuery.eq('list_id', listId);
-    }
-
-    const { data: retrievedData, error: queryError } = await databaseQuery;
-
-    if (queryError) {
-      Logger.error('[数据库] 查询推文数据失败', { error: queryError.message });
-      Logger.error('[数据库] 错误详情', { error: queryError });
-      throw new Error(`数据库查询失败: ${queryError.message}`);
-    }
-
-    const resultCount = retrievedData ? retrievedData.length : 0;
-    Logger.info(`[数据库] 推文数据查询成功，返回 ${resultCount} 条记录`);
-    return retrievedData || [];
-  }, 'retrieve_tweets');
+async function getPostsBetween(startInclusive, endExclusive) {
+  const [rows] = await getPool().query(
+    `SELECT * FROM x_posts
+     WHERE published_at >= ? AND published_at < ?
+     ORDER BY published_at DESC`,
+    [startInclusive, endExclusive]
+  );
+  Logger.info(`[数据库] 查询到 ${rows.length} 条 X 动态 (${startInclusive.toISOString()} ~ ${endExclusive.toISOString()})`);
+  return rows;
 }
 
 /**
- * 获取连接池统计信息
- * @returns {Object} 连接池统计信息
+ * 查询指定本地日期(YYYY-MM-DD, Asia/Shanghai)的 X 动态
+ * 本地日界转 UTC:Asia/Shanghai = UTC+8,无夏令时
  */
-function getConnectionStats() {
-  return connectionManager.getStats();
+async function getPostsByLocalDate(localDate) {
+  const start = new Date(`${localDate}T00:00:00+08:00`);
+  const end = new Date(start.getTime() + 24 * 3600 * 1000);
+  return getPostsBetween(start, end);
 }
 
-/**
- * 关闭所有数据库连接
- * @returns {Promise<void>}
- */
-async function closeAllConnections() {
-  return await connectionManager.closeAllConnections();
+async function closePool() {
+  if (pool) {
+    await pool.end();
+    pool = null;
+    Logger.info('[数据库] 连接池已关闭');
+  }
 }
 
-// 导出数据库操作函数
 module.exports = {
-  storeTweetDataToSupabase,
-  retrieveTweetDataFromSupabase,
-  getConnectionStats,
-  closeAllConnections,
-  connectionManager
+  getPool,
+  storePosts,
+  getPostsBetween,
+  getPostsByLocalDate,
+  closePool,
 };

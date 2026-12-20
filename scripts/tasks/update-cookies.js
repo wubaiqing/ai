@@ -1,6 +1,6 @@
 /**
  * X.com 自动登录和Cookie保存脚本
- * @module TwitterAuthentication
+ * @module XAuthentication
  * @requires dotenv
  * @requires puppeteer
  * @requires fs
@@ -20,7 +20,7 @@ const { handleCookieConsentWithRetry } = require("../core/lib/cookieConsent");
 const CONFIG = {
   CHROME_EXECUTABLE_PATH:
     process.env.CHROME_EXECUTABLE_PATH || "/usr/bin/chromium",
-  COOKIES_FILE_PATH: APPLICATION_CONFIG.getTwitterConfiguration().cookiesFilePath,
+  COOKIES_FILE_PATH: APPLICATION_CONFIG.x.cookiesFilePath,
   LOGIN_TIMEOUT: 30000,
   PAGE_TIMEOUT: 30000,
   ELEMENT_TIMEOUT: 15000,
@@ -245,7 +245,7 @@ async function authenticateAndSaveCookies(
     await webPage.setViewport(CONFIG.BROWSER_VIEWPORT);
     await webPage.setUserAgent(APPLICATION_CONFIG.getUserAgent());
 
-    Logger.info("正在导航到 Twitter/X.com 登录页面...");
+    Logger.info("正在导航到 X.com 登录页面...");
 
     // 导航到登录页面
     await navigateTo(webPage, "https://x.com/i/flow/login");
@@ -430,9 +430,9 @@ function checkAuthenticationCookiesExist() {
  */
 async function executeAuthenticationProcess() {
   console.log(
-    `[${TimezoneUtils.getTimestamp()}] [COOKIE-UPDATE-START] Twitter/X.com 自动登录认证脚本启动`
+    `[${TimezoneUtils.getTimestamp()}] [COOKIE-UPDATE-START] X.com 自动登录认证脚本启动`
   );
-  Logger.info("[启动] Twitter/X.com 自动登录认证脚本");
+  Logger.info("[启动] X.com 自动登录认证脚本");
 
   try {
     // 检查是否已存在有效的认证cookies

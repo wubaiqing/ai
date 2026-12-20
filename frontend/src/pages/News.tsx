@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, Calendar, User } from 'lucide-react';
 import { ArticleListItem } from '../types/article';
-import { getArticles, searchArticles } from '../utils/fileReader';
+import { getArticles } from '../utils/fileReader';
+import { formatDate, formatDateCompact } from '../utils/format';
 
 const News: React.FC = () => {
   const [articles, setArticles] = useState<ArticleListItem[]>([]);
@@ -33,16 +34,17 @@ const News: React.FC = () => {
   useEffect(() => {
     let filtered = articles;
 
-    // Filter by search query
+    // 按关键词过滤(标题/摘要/标签)
     if (searchQuery.trim()) {
+      const term = searchQuery.trim().toLowerCase();
       filtered = filtered.filter(article =>
-        article.metadata.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        article.metadata.summary?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        article.metadata.tags?.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()))
+        article.metadata.title?.toLowerCase().includes(term) ||
+        article.metadata.summary?.toLowerCase().includes(term) ||
+        article.metadata.tags?.some(tag => tag.toLowerCase().includes(term))
       );
     }
 
-    // Filter by selected tag
+    // 按标签过滤
     if (selectedTag) {
       filtered = filtered.filter(article =>
         article.metadata.tags?.includes(selectedTag)
@@ -51,24 +53,6 @@ const News: React.FC = () => {
 
     setFilteredArticles(filtered);
   }, [articles, searchQuery, selectedTag]);
-
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('zh-CN', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit'
-    }).replace(/\//g, '-');
-  };
-
-  const formatDateCompact = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('zh-CN', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit'
-    }).replace(/\//g, '');
-  };
 
   const formatTitle = (date: string) => {
     return `像素简报 ${formatDateCompact(date)}`;
@@ -82,16 +66,8 @@ const News: React.FC = () => {
     return Array.from(tagSet).sort();
   };
 
-  const handleSearch = async (query: string) => {
+  const handleSearch = (query: string) => {
     setSearchQuery(query);
-    if (query.trim()) {
-      try {
-        const results = await searchArticles(query);
-        setFilteredArticles(results);
-      } catch (err) {
-        console.error('Search error:', err);
-      }
-    }
   };
 
   if (loading) {

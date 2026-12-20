@@ -42,7 +42,7 @@ const MYSQL_CONF = {
   port: 3306,
   user: 'root',
   password: env.MYSQL_ROOT_PASSWORD,
-  database: 'ai 新闻',
+  database: 'ai_news',
   timezone: 'Z', // 按 UTC 序列化 Date,与 Supabase timestamptz 语义一致
   charset: 'utf8mb4',
   allowPublicKeyRetrieval: true, // 本地容器,允许非 TLS 连接获取 RSA 公钥

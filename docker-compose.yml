@@ -34,11 +34,13 @@ services:
       - PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
       - PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
       - HEADLESS=true
-      # Supabase(国外服务)经宿主机代理出网;DeepSeek 为国内服务保持直连
+      # MySQL 容器内通过服务名访问;密码取自 .env 的 MYSQL_ROOT_PASSWORD
+      - MYSQL_HOST=mysql
+      # X.com(国外服务)经宿主机代理出网;DeepSeek 为国内服务保持直连
       - NODE_USE_ENV_PROXY=1
       - HTTP_PROXY=http://host.docker.internal:7897
       - HTTPS_PROXY=http://host.docker.internal:7897
-      - NO_PROXY=localhost,127.0.0.1,api.deepseek.com,deepseek.com
+      - NO_PROXY=localhost,127.0.0.1,mysql,api.deepseek.com,deepseek.com
     volumes:
       # 挂载日志目录到宿主机
       - ./logs:/app/logs
@@ -74,7 +76,7 @@ services:
     restart: unless-stopped
     environment:
       - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
-      - MYSQL_DATABASE=ai 新闻
+      - MYSQL_DATABASE=ai_news
       - TZ=Asia/Shanghai
     command:
       - --character-set-server=utf8mb4

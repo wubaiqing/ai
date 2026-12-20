@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArticleListItem } from '../types/article';
 import { getArticles } from '../utils/fileReader';
+import { formatDate, formatDateCompact } from '../utils/format';
 
 const Home: React.FC = () => {
   const [articles, setArticles] = useState<ArticleListItem[]>([]);
@@ -25,24 +26,6 @@ const Home: React.FC = () => {
 
     fetchArticles();
   }, []);
-
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('zh-CN', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit'
-    }).replace(/\//g, '-');
-  };
-
-  const formatDateCompact = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('zh-CN', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit'
-    }).replace(/\//g, '');
-  };
 
   const formatTitle = (date: string) => {
     return `AI 简报 ${formatDateCompact(date)}`;

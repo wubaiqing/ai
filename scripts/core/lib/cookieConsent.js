@@ -67,7 +67,7 @@ async function handleCookieConsent(page, options = {}) {
         'button[class*="cookie"]',
         'button[class*="accept"]',
         // 特定网站选择器
-        '[data-testid="BottomBar"] [role="button"]', // Twitter/X.com
+        '[data-testid="BottomBar"] [role="button"]', // X.com
         '.cookie-banner button',
         '.cookie-consent button',
         '.gdpr-banner button',
