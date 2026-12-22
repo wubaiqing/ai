@@ -53,3 +53,5 @@ tmp/
 027-AI/
 outputs/
 reports/
+# 列表加成员任务运行结果(仅本地留档)
+scripts/tasks/add-list-members.result.json

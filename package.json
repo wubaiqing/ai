@@ -11,7 +11,8 @@
     "update-cookies": "node scripts/tasks/update-cookies.js",
     "test": "jest",
     "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage"
+    "test:coverage": "jest --coverage",
+    "add-list-members": "node scripts/tasks/add-list-members.js"
   },
   "keywords": [
     "x",

@@ -1,0 +1,137 @@
+[
+  {
+    "screen_name": "berkeley_ai",
+    "name": "Berkeley AI Research",
+    "tier": "core"
+  },
+  {
+    "screen_name": "stanfordnlp",
+    "name": "Stanford NLP Group",
+    "tier": "core"
+  },
+  {
+    "screen_name": "AIatMeta",
+    "name": "AI at Meta",
+    "tier": "core"
+  },
+  {
+    "screen_name": "OpenAI",
+    "name": "OpenAI",
+    "tier": "core"
+  },
+  {
+    "screen_name": "StanfordAILab",
+    "name": "Stanford AI Lab",
+    "tier": "core"
+  },
+  {
+    "screen_name": "GoogleDeepMind",
+    "name": "Google DeepMind",
+    "tier": "core"
+  },
+  {
+    "screen_name": "GoogleAI",
+    "name": "Google AI",
+    "tier": "core"
+  },
+  {
+    "screen_name": "huggingface",
+    "name": "Hugging Face",
+    "tier": "core"
+  },
+  {
+    "screen_name": "PyTorch",
+    "name": "PyTorch",
+    "tier": "core"
+  },
+  {
+    "screen_name": "DeepLearningAI",
+    "name": "DeepLearning.AI",
+    "tier": "core"
+  },
+  {
+    "screen_name": "TDataScience",
+    "name": "Towards Data Science",
+    "tier": "core"
+  },
+  {
+    "screen_name": "soumithchintala",
+    "name": "Soumith Chintala",
+    "tier": "core"
+  },
+  {
+    "screen_name": "goodfellow_ian",
+    "name": "Ian Goodfellow",
+    "tier": "core"
+  },
+  {
+    "screen_name": "gdb",
+    "name": "Greg Brockman",
+    "tier": "core"
+  },
+  {
+    "screen_name": "drfeifei",
+    "name": "Fei-Fei Li",
+    "tier": "core"
+  },
+  {
+    "screen_name": "JeffDean",
+    "name": "Jeff Dean",
+    "tier": "core"
+  },
+  {
+    "screen_name": "ylecun",
+    "name": "Yann LeCun",
+    "tier": "core"
+  },
+  {
+    "screen_name": "demishassabis",
+    "name": "Demis Hassabis",
+    "tier": "core"
+  },
+  {
+    "screen_name": "fchollet",
+    "name": "François Chollet",
+    "tier": "core"
+  },
+  {
+    "screen_name": "chipro",
+    "name": "Chip Huyen",
+    "tier": "core"
+  },
+  {
+    "screen_name": "lexfridman",
+    "name": "Lex Fridman",
+    "tier": "core"
+  },
+  {
+    "screen_name": "lydiahallie",
+    "name": "Lydia Hallie ✨",
+    "tier": "edge"
+  },
+  {
+    "screen_name": "trueadm",
+    "name": "Dominic Gannaway",
+    "tier": "edge"
+  },
+  {
+    "screen_name": "jaredpalmer",
+    "name": "Jared Palmer",
+    "tier": "edge"
+  },
+  {
+    "screen_name": "Suhail",
+    "name": "Suhail",
+    "tier": "edge"
+  },
+  {
+    "screen_name": "sarah_edo",
+    "name": "Sarah Drasner",
+    "tier": "edge"
+  },
+  {
+    "screen_name": "pmarca",
+    "name": "Marc Andreessen 🇺🇸",
+    "tier": "edge"
+  }
+]
